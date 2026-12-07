@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jathedarakaliphulasinghfederation.in/sitemap.xml
