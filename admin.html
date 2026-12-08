@@ -198,7 +198,7 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
 (function(){
  const SUPABASE_URL="https://urghiemtxhwhvoaivwge.supabase.co";
  const SUPABASE_PUBLISHABLE_KEY="sb_publishable_a01UQLsq6H2aVwwnoQM1bw_etwuXUJ0";
- const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:"japsf-admin-auth",autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
  window.__japsfAdminClient=client;
  const gate=document.getElementById("loginGate"),app=document.getElementById("adminApp"),msg=document.getElementById("authMessage"),form=document.getElementById("authForm"),logout=document.getElementById("logoutBtn");
  const allowedEmail="helpline.japsf@gmail.com";
@@ -620,7 +620,7 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
 (function(){
  const SUPABASE_URL="https://urghiemtxhwhvoaivwge.supabase.co",KEY="sb_publishable_a01UQLsq6H2aVwwnoQM1bw_etwuXUJ0";
  if(!window.supabase||!window.supabase.createClient)return;
- const api=window.supabase.createClient(SUPABASE_URL,KEY),$=id=>document.getElementById(id);
+ const api=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{storageKey:"japsf-admin-auth",autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}}),$=id=>document.getElementById(id);
  const form=$("videoForm");if(!form)return;
  let currentPath="",loaded=false;
  const say=t=>$("videoFeedback").textContent=t;
@@ -760,7 +760,7 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
    finally{button.disabled=false;}
  });
  logout.addEventListener("click",async()=>{await client.auth.signOut();showGate();message("You have signed out.")});
- client.auth.getSession().then(async({data})=>{if(data.session)await authorize()});
+ client.auth.getSession().then(async({data,error})=>{if(error){try{localStorage.removeItem("japsf-admin-auth")}catch(_){}showGate();message("Your previous login session expired. Please sign in again.");return}if(data.session)await authorize()}).catch(()=>{try{localStorage.removeItem("japsf-admin-auth")}catch(_){}showGate();message("Login session could not be restored. Please sign in again.")});
  const side=document.querySelector(".side");document.getElementById("menuToggle").addEventListener("click",()=>side.classList.toggle("open"));document.querySelectorAll(".side a").forEach(link=>link.addEventListener("click",()=>{document.querySelectorAll(".side a").forEach(item=>item.classList.remove("active"));link.classList.add("active");side.classList.remove("open")}));
 })();
 </script>
@@ -779,7 +779,7 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
 (function(){
  const URL_BASE="https://urghiemtxhwhvoaivwge.supabase.co";
  const KEY="sb_publishable_a01UQLsq6H2aVwwnoQM1bw_etwuXUJ0";
- const api=window.supabase.createClient(URL_BASE,KEY);
+ const api=window.supabase.createClient(URL_BASE,KEY,{auth:{storageKey:"japsf-admin-auth",autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
  const $=id=>document.getElementById(id);
  const host=$("donorRecords"); if(!host)return;
  let rows=[];
