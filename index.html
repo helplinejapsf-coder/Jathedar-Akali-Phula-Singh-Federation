@@ -225,7 +225,82 @@ header nav a{font-size:12px!important}
  .menu-button{width:36px!important;height:35px!important}
  .menu-panel{top:41px!important}
 }
-\n/* Federation gallery page */\n.gallery-page{max-width:1000px;margin:24px auto;padding:clamp(20px,4vw,38px);border:1px solid #eadfc9;border-radius:18px;background:linear-gradient(145deg,#fffdf8,#f7f2e8);box-shadow:0 12px 32px #101d3510}.gallery-page .eyebrow{color:#9b762f;font-weight:800;letter-spacing:.12em}.gallery-page h2{color:#101d35;margin:8px 0 12px}.gallery-page>p:not(.eyebrow){color:#475467;line-height:1.7}.gallery-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}\n</style>
+\n/* Federation gallery page */\n.gallery-page{max-width:1000px;margin:24px auto;padding:clamp(20px,4vw,38px);border:1px solid #eadfc9;border-radius:18px;background:linear-gradient(145deg,#fffdf8,#f7f2e8);box-shadow:0 12px 32px #101d3510}.gallery-page .eyebrow{color:#9b762f;font-weight:800;letter-spacing:.12em}.gallery-page h2{color:#101d35;margin:8px 0 12px}.gallery-page>p:not(.eyebrow){color:#475467;line-height:1.7}.gallery-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}\n
+/* ===== Royal Navy & Gold premium visual refresh (presentation only) ===== */
+:root{
+ --navy:#101d35;--deep:#071123;--gold:#d8ad55;--cream:#f7f2e8;
+ --text:#202b3c;--gold-soft:#f3dfb2;--surface:#fffdf8;
+ --shadow-premium:0 18px 48px rgba(7,17,35,.12);
+}
+body{background:linear-gradient(180deg,#fbf8f0 0%,var(--cream) 55%,#fff 100%);color:var(--text)}
+header{background:rgba(9,19,38,.97);backdrop-filter:blur(14px);box-shadow:0 8px 30px rgba(0,0,0,.16);border-bottom:2px solid var(--gold)}
+.header-inner{min-height:76px}
+.brand{letter-spacing:.15px;text-shadow:0 2px 12px rgba(216,173,85,.15)}
+.logo{box-shadow:0 0 0 4px rgba(216,173,85,.12),0 7px 20px #0004}
+header nav a{position:relative;padding:9px 2px;transition:color .2s ease}
+header nav a:hover{color:var(--gold)}
+header nav a:after{content:"";position:absolute;left:0;right:100%;bottom:1px;height:2px;background:var(--gold);transition:right .2s ease}
+header nav a:hover:after{right:0}
+.language-button,.button{background:linear-gradient(135deg,#f2d38d,#c49339);box-shadow:0 7px 18px rgba(216,173,85,.22);transition:transform .2s,box-shadow .2s}
+.language-button:hover,.button:hover{transform:translateY(-2px);box-shadow:0 11px 24px rgba(216,173,85,.3)}
+.menu-button{background:rgba(255,255,255,.04);transition:background .2s,transform .2s}
+.menu-button:hover{background:rgba(216,173,85,.12);transform:translateY(-1px)}
+.menu-panel{background:linear-gradient(160deg,#142746,#071123);box-shadow:0 18px 42px #0006}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:560px;background:
+ radial-gradient(ellipse at 50% 0%,rgba(216,173,85,.20),transparent 42%),
+ radial-gradient(circle at 15% 85%,rgba(57,91,132,.34),transparent 35%),
+ linear-gradient(135deg,#172b4b 0%,#101d35 48%,#060e1e 100%)}
+.hero:before,.hero:after{content:"";position:absolute;z-index:-1;border:1px solid rgba(216,173,85,.22);border-radius:50%;pointer-events:none}
+.hero:before{width:min(78vw,760px);height:min(78vw,760px);top:50%;left:50%;transform:translate(-50%,-50%)}
+.hero:after{width:min(62vw,590px);height:min(62vw,590px);top:50%;left:50%;transform:translate(-50%,-50%);border-color:rgba(216,173,85,.13)}
+.hero-logo{box-shadow:0 0 0 9px rgba(216,173,85,.10),0 18px 50px #0007}
+.hero h1{text-shadow:0 5px 24px rgba(0,0,0,.35);letter-spacing:-.5px}
+.hero p{color:#f1f4f8;line-height:1.8}
+section{position:relative}
+.eyebrow{display:inline-block;padding:6px 13px;border:1px solid rgba(167,123,39,.25);border-radius:30px;background:rgba(216,173,85,.10);letter-spacing:2.2px}
+.section-heading{letter-spacing:-.65px}
+.section-intro{line-height:1.85}
+.card,.page-card,.contact-card,.donation-card,.team-card{border:1px solid rgba(16,29,53,.08);border-top:4px solid var(--gold);border-radius:18px;box-shadow:var(--shadow-premium);transition:transform .22s ease,box-shadow .22s ease}
+.card:hover,.contact-card:hover,.donation-card:hover,.team-card:hover{transform:translateY(-5px);box-shadow:0 24px 55px rgba(7,17,35,.16)}
+.card{background:linear-gradient(150deg,#fff 0%,#fffdf8 100%)}
+.dark-section{background:radial-gradient(ellipse at 85% 0%,rgba(216,173,85,.13),transparent 35%),linear-gradient(135deg,#142746,#071123);border-top:1px solid rgba(216,173,85,.2);border-bottom:1px solid rgba(216,173,85,.2)}
+.history-panel{background:rgba(255,255,255,.055);box-shadow:inset 0 1px rgba(255,255,255,.08),0 15px 35px #0002}
+.page-card{padding:clamp(22px,3vw,34px);background:linear-gradient(145deg,#fff 0%,#fffdf8 100%)}
+.team-card{overflow:hidden}
+.team-card img{background:linear-gradient(145deg,#f7f2e8,#eee5d3)}
+.team-info{background:linear-gradient(180deg,#fff,#fffdf8)}
+.team-role{letter-spacing:.3px}
+.public-timeline-item{border-radius:18px;box-shadow:var(--shadow-premium)}
+.donation-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.pay-btn{background:linear-gradient(135deg,#1b9a57,#08723b);box-shadow:0 7px 18px rgba(8,114,59,.18)}
+footer{background:radial-gradient(ellipse at 50% 0%,rgba(216,173,85,.13),transparent 45%),linear-gradient(145deg,#0c1930,#050b17);padding-top:46px;padding-bottom:30px}
+.footer-logo{box-shadow:0 0 0 5px rgba(216,173,85,.10),0 10px 24px #0005}
+.design-credit{letter-spacing:.25px}
+.float-btn{box-shadow:0 8px 22px rgba(0,0,0,.25);transition:transform .2s,filter .2s}
+.float-btn:hover{transform:translateY(-3px);filter:brightness(1.06)}
+.chat-box{border:1px solid rgba(216,173,85,.55);box-shadow:0 22px 60px #0005}
+input,select,textarea{accent-color:#a77b27}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(216,173,85,.65);outline-offset:3px}
+@media(max-width:850px){
+ .header-inner{min-height:70px}
+ .hero{min-height:490px}
+ .hero:before{width:92vw;height:92vw}
+ .hero:after{width:76vw;height:76vw}
+}
+@media(max-width:600px){
+ .header-inner{min-height:64px}
+ .hero{min-height:450px;padding:48px 18px}
+ .hero-logo{width:132px;height:132px}
+ .hero p{font-size:16px}
+ .section-intro{font-size:15px}
+ .card,.contact-card,.donation-card{border-radius:15px}
+ footer{padding-top:35px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{transition:none!important;scroll-behavior:auto!important}
+}
+
+</style>
 <style id="hero-background-image-fix">
 .portal-hero{
  background-image:linear-gradient(110deg,rgba(9,19,38,.42),rgba(16,29,53,.50)),url("./hero-bg.jpeg") !important;
