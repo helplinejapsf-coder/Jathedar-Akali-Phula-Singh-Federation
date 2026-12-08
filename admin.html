@@ -714,13 +714,28 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
    showApp();await loadDashboard();await loadParticipantRecords();await loadCoordinators();return true
  }
  form.addEventListener("submit",async e=>{
-   e.preventDefault();message("Signing in securely...");
+   e.preventDefault();
+   const button=form.querySelector('button[type="submit"]');
    const email=document.getElementById("adminEmail").value.trim().toLowerCase();
    const password=document.getElementById("adminPassword").value;
    if(email!==allowedEmail){message("Only the approved administrator email can sign in.");return}
-   const {error}=await client.auth.signInWithPassword({email,password});
-   if(error){message(error.message);return}
-   if(await authorize())message("Administrator access verified.");
+   if(!password){message("Please enter your administrator password.");return}
+   button.disabled=true;button.textContent="Checking securely…";message("Connecting to secure administrator login…");
+   try{
+     const {data,error}=await client.auth.signInWithPassword({email,password});
+     if(error){
+       const raw=String(error.message||"");
+       const lower=raw.toLowerCase();
+       if(lower.includes("invalid login credentials"))message("The email or password is incorrect. Please check it or use Forgot Password.");
+       else if(lower.includes("email not confirmed"))message("Administrator email is not verified. Check the inbox for the confirmation email.");
+       else if(lower.includes("rate limit")||lower.includes("too many"))message("Too many attempts. Please wait a few minutes before trying again.");
+       else message("Login failed: "+raw);
+       return;
+     }
+     if(!data.session){message("Login response received, but no active session was created. Please try again.");return}
+     if(await authorize())message("Administrator access verified.");
+   }catch(error){message("Login service error: "+String(error?.message||error||"Please check your internet connection."));}
+   finally{button.disabled=false;button.textContent="Sign In Securely →";}
  });
  document.getElementById("createAccountBtn").addEventListener("click",async()=>{
    const email=document.getElementById("adminEmail").value.trim().toLowerCase(),password=document.getElementById("adminPassword").value;
