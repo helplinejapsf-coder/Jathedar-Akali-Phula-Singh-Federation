@@ -747,7 +747,18 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
    if(data.session){if(await authorize())message("Administrator account created and verified.");}
    else message("Account request submitted. Check the administrator email inbox and confirm the address, then return here to sign in.");
  });
- document.getElementById("resetPasswordBtn").addEventListener("click",()=>{location.href="./password-recovery.html"});
+ document.getElementById("resetPasswordBtn").addEventListener("click",async()=>{
+   const email=document.getElementById("adminEmail").value.trim().toLowerCase();
+   if(email!==allowedEmail){message("Enter the approved administrator email first.");return}
+   const button=document.getElementById("resetPasswordBtn");
+   button.disabled=true;message("Sending password reset email…");
+   try{
+     const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/password-recovery.html"});
+     if(error)message("Password reset email could not be sent: "+error.message);
+     else message("Password reset email requested for "+email+". Check Inbox, Spam and Promotions.");
+   }catch(error){message("Password reset error: "+String(error?.message||error));}
+   finally{button.disabled=false;}
+ });
  logout.addEventListener("click",async()=>{await client.auth.signOut();showGate();message("You have signed out.")});
  client.auth.getSession().then(async({data})=>{if(data.session)await authorize()});
  const side=document.querySelector(".side");document.getElementById("menuToggle").addEventListener("click",()=>side.classList.toggle("open"));document.querySelectorAll(".side a").forEach(link=>link.addEventListener("click",()=>{document.querySelectorAll(".side a").forEach(item=>item.classList.remove("active"));link.classList.add("active");side.classList.remove("open")}));
