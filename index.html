@@ -300,6 +300,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  *,*:before,*:after{transition:none!important;scroll-behavior:auto!important}
 }
 
+
+/* Mobile/tablet layout refinements from device preview */
+@media(max-width:850px){
+ .portal-columns{grid-template-columns:minmax(0,1fr)!important;gap:14px}
+ .portal-activity{order:1}
+ .portal-side{order:2}
+ .portal-join{order:3;grid-column:auto}
+ .portal-activity,.portal-side{width:100%;min-width:0}
+ .portal-activity .public-timeline-item{grid-template-columns:100px minmax(0,1fr)}
+}
+@media(max-width:700px){
+ .floating-buttons{right:8px;bottom:8px;left:8px;flex-direction:row;justify-content:center;align-items:center;gap:6px}
+ .float-btn{min-width:0;flex:1;justify-content:center;padding:10px 8px;font-size:11px;white-space:nowrap;max-width:150px}
+ .chat-box{bottom:65px;right:10px;width:calc(100vw - 20px);height:min(430px,calc(100dvh - 95px))}
+ body{padding-bottom:54px}
+}
+@media(max-width:380px){
+ .float-btn{font-size:10px;padding:9px 5px;gap:4px}
+}
+
 </style>
 <style id="hero-background-image-fix">
 .portal-hero{
