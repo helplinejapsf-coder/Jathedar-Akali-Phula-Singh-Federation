@@ -897,7 +897,7 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
  function client(){
    if(window.__japsfAdminClient)return window.__japsfAdminClient;
    if(!window.supabase||!window.supabase.createClient)throw new Error("Login library is still loading. Refresh and try again.");
-   const api=window.supabase.createClient("https://urghiemtxhwhvoaivwge.supabase.co","sb_publishable_a01UQLsq6H2aVwwnoQM1bw_etwuXUJ0",{auth:{storageKey:"japsf-admin-auth",autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
+   const api=window.supabase.createClient("https://urghiemtxhwhvoaivwge.supabase.co","sb_publishable_a01UQLsq6H2aVwwnoQM1bw_etwuXUJ0",{auth:{storageKey:"sb-urghiemtxhwhvoaivwge-auth-token",autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
    window.__japsfAdminClient=api;return api;
  }
  async function sendCode(){
@@ -906,7 +906,7 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
    send.disabled=true;send.textContent="Sending OTP…";say("Connecting to secure email login…");
    try{
      const api=client();
-     const {data,error}=await api.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+     const {data,error}=await api.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+"/admin.html"}});
      if(error)throw error;
      step.hidden=false;codeBox.disabled=false;codeBox.required=true;codeBox.focus();
      say("OTP request accepted for "+email+". Check Inbox, Spam and Promotions.");
