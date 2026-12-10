@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#101d35"><title>JAPSF | Premium Admin Console</title>
+<meta name="theme-color" content="#101d35"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://urghiemtxhwhvoaivwge.supabase.co"><title>JAPSF | Premium Admin Console</title>
 <style>
 :root{--navy:#101d35;--deep:#091326;--gold:#d9b263;--cream:#f7f2e8;--ink:#202b3c;--muted:#748096;--line:#e8ebf1;--paper:#fff;--bg:#f4f6fa;--shadow:0 12px 34px #14233a0b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
@@ -706,13 +706,21 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
    if(latest){latest.className="muted";latest.textContent="Dashboard updated "+new Date(data.generatedAt||Date.now()).toLocaleString();}
  }
 
+ let authorizeInFlight=null;
  async function authorize(){
-   const {data:{user},error:userError}=await client.auth.getUser();
-   if(userError||!user){showGate();return false}
-   if((user.email||"").toLowerCase()!==allowedEmail){await client.auth.signOut();showGate();message("This email is not authorized for the administrator panel.");return false}
-   const {data,error}=await client.functions.invoke("admin-authorize",{body:{}});
-   if(error||!data||data.authorized!==true){await client.auth.signOut();showGate();message("Administrator authorization failed. Contact the project owner.");return false}
-   showApp();await loadDashboard();await loadParticipantRecords();await loadCoordinators();return true
+   if(authorizeInFlight)return authorizeInFlight;
+   authorizeInFlight=(async()=>{
+     const {data:{user},error:userError}=await client.auth.getUser();
+     if(userError||!user){showGate();return false}
+     if((user.email||"").toLowerCase()!==allowedEmail){await client.auth.signOut();showGate();message("This email is not authorized for the administrator panel.");return false}
+     const {data,error}=await client.functions.invoke("admin-authorize",{body:{}});
+     if(error){showGate();message("Administrator server check is temporarily unavailable: "+String(error.message||"Please retry."));return false}
+     if(!data||data.authorized!==true){await client.auth.signOut();showGate();message(data?.error||"Administrator access is not enabled for this email. Contact the project owner.");return false}
+     showApp();
+     await Promise.allSettled([loadDashboard(),loadParticipantRecords(),loadCoordinators()]);
+     return true;
+   })();
+   try{return await authorizeInFlight}finally{authorizeInFlight=null}
  }
  let otpRequested=false;
  async function sendAdminOtp(button){
@@ -721,7 +729,7 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
    button.disabled=true;const original=button.textContent;button.textContent="Sending OTP…";
    message("Sending a secure one-time code to the administrator email…");
    try{
-     const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+     const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+"/admin.html"}});
      if(error){
        const raw=String(error.message||"");
        const lower=raw.toLowerCase();
