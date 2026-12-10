@@ -768,7 +768,8 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
    }catch(error){message("Verification service error: "+String(error?.message||error));}
    finally{button.disabled=false;button.textContent="Verify OTP & Sign In →";}
  });
- logout.addEventListener("click",async()=>{await client.auth.signOut();showGate();message("You have signed out.")});
+ function resetAdminOtp(){otpRequested=false;const step=document.getElementById("otpStep"),field=document.getElementById("adminOtp");step.hidden=true;field.value="";field.required=false;field.disabled=true;}
+ logout.addEventListener("click",async()=>{await client.auth.signOut();resetAdminOtp();showGate();message("You have signed out.")});
  client.auth.getSession().then(async({data,error})=>{if(error){try{localStorage.removeItem("japsf-admin-auth")}catch(_){}showGate();message("Your previous login session expired. Please sign in again.");return}if(data.session)await authorize()}).catch(()=>{try{localStorage.removeItem("japsf-admin-auth")}catch(_){}showGate();message("Login session could not be restored. Please sign in again.")});
  const side=document.querySelector(".side");document.getElementById("menuToggle").addEventListener("click",()=>side.classList.toggle("open"));document.querySelectorAll(".side a").forEach(link=>link.addEventListener("click",()=>{document.querySelectorAll(".side a").forEach(item=>item.classList.remove("active"));link.classList.add("active");side.classList.remove("open")}));
 })();
