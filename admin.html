@@ -743,7 +743,7 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
    if(email!==allowedEmail){message("Only the approved administrator email can request a password reset.");return}
    const button=document.getElementById("forgotPasswordBtn");button.disabled=true;message("Requesting a secure password-reset email…");
    try{
-     const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/admin.html"});
+     const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/admin-reset-password.html"});
      if(error)message("Password-reset email could not be sent: "+String(error.message||error));
      else message("Password-reset email requested. Check Inbox and Spam.");
    }catch(error){message("Password-reset service error: "+String(error?.message||error));}
