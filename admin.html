@@ -878,57 +878,5 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
 
 
 
-<script>
-/* Independent admin OTP controls: deliberately isolated from dashboard scripts. */
-(function(){
- const emailBox=document.getElementById("adminEmail");
- const originalSend=document.getElementById("sendOtpBtn");
- const originalVerify=document.getElementById("verifyOtpBtn");
- const originalResend=document.getElementById("resendOtpBtn");
- const status=document.getElementById("authMessage");
- const step=document.getElementById("otpStep");
- const codeBox=document.getElementById("adminOtp");
- if(!emailBox||!originalSend||!status||!step||!codeBox)return;
- const send=originalSend.cloneNode(true);originalSend.replaceWith(send);
- const verify=originalVerify.cloneNode(true);originalVerify.replaceWith(verify);
- const resend=originalResend.cloneNode(true);originalResend.replaceWith(resend);
- const approved="helpline.japsf@gmail.com";
- const say=t=>{status.textContent=t;};
- function client(){
-   if(window.__japsfAdminClient)return window.__japsfAdminClient;
-   if(!window.supabase||!window.supabase.createClient)throw new Error("Login library is still loading. Refresh and try again.");
-   const api=window.supabase.createClient("https://urghiemtxhwhvoaivwge.supabase.co","sb_publishable_a01UQLsq6H2aVwwnoQM1bw_etwuXUJ0",{auth:{storageKey:"sb-urghiemtxhwhvoaivwge-auth-token",autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
-   window.__japsfAdminClient=api;return api;
- }
- async function sendCode(){
-   const email=emailBox.value.trim().toLowerCase();
-   if(email!==approved){say("Only the approved administrator email can sign in.");return;}
-   send.disabled=true;send.textContent="Sending OTP…";say("Connecting to secure email login…");
-   try{
-     const api=client();
-     const {data,error}=await api.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+"/admin.html"}});
-     if(error)throw error;
-     step.hidden=false;codeBox.disabled=false;codeBox.required=true;codeBox.focus();
-     say("OTP request accepted for "+email+". Check Inbox, Spam and Promotions.");
-   }catch(e){say("OTP could not be sent: "+(e&&e.message?e.message:String(e)));}
-   finally{send.disabled=false;send.textContent="Send Email OTP →";}
- }
- send.addEventListener("click",sendCode);
- resend.addEventListener("click",()=>{codeBox.value="";sendCode();});
- verify.addEventListener("click",async()=>{
-   const email=emailBox.value.trim().toLowerCase(),token=codeBox.value.trim();
-   if(email!==approved){say("Only the approved administrator email can sign in.");return;}
-   if(!/^[0-9]{6}$/.test(token)){say("Enter the 6-digit code from your email.");return;}
-   verify.disabled=true;verify.textContent="Verifying…";say("Verifying OTP…");
-   try{
-     const {data,error}=await client().auth.verifyOtp({email,token,type:"email"});
-     if(error)throw error;
-     if(!data||!data.session)throw new Error("OTP verified but no session was created.");
-     say("OTP verified. Opening the Admin Dashboard…");
-     setTimeout(()=>window.location.reload(),500);
-   }catch(e){say("OTP verification failed: "+(e&&e.message?e.message:String(e)));}
-   finally{verify.disabled=false;verify.textContent="Verify OTP & Sign In →";}
- });
-})();
-</script>
+
 </body></html>
