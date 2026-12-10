@@ -74,7 +74,7 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
 <body>
 <header class="top"><div class="top-left"><button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation">☰</button><div class="brand"><div class="brand-mark"><img src="./logo.png" alt="Jathedar Akali Phula Singh Federation logo"></div><div><h1>Jathedar Akali Phula Singh Federation</h1><p>Administration Workspace</p></div></div></div><div class="top-right"><span class="secure">✦ SECURE ADMIN ACCESS</span><span class="admin-mail">helpline.japsf@gmail.com</span><button class="logout" id="logoutBtn" hidden>Sign out</button></div></header>
 <section id="loginGate"><div class="login-icon"><img src="./logo.png" alt="Jathedar Akali Phula Singh Federation logo"></div><div class="eyebrow">Authorized personnel only</div><h2>Welcome back</h2><p class="muted">Sign in to access the Federation administration workspace.</p>
-<form id="authForm"><label for="adminEmail">Administrator Email</label><input id="adminEmail" type="email" value="helpline.japsf@gmail.com" autocomplete="username" required><label for="adminPassword">Password</label><input id="adminPassword" type="password" autocomplete="current-password" minlength="8" required><button type="submit">Sign In Securely →</button><button type="button" class="secondary" id="createAccountBtn">Create Account</button><button type="button" class="secondary" id="resetPasswordBtn">Forgot Password?</button></form><div id="authMessage" role="status" aria-live="polite"></div><p class="muted">Access is restricted to the approved administrator email. Email verification may be required.</p></section>
+<form id="authForm"><label for="adminEmail">Administrator Email</label><input id="adminEmail" type="email" value="helpline.japsf@gmail.com" autocomplete="username" required><button type="submit" id="sendOtpBtn">Send Email OTP →</button><div id="otpStep" hidden><label for="adminOtp">6-Digit Email OTP</label><input id="adminOtp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Enter 6-digit code" disabled><button type="button" id="verifyOtpBtn">Verify OTP & Sign In →</button><button type="button" class="secondary" id="resendOtpBtn">Resend OTP</button></div></form><div id="authMessage" role="status" aria-live="polite"></div><p class="muted">Secure access is restricted to the approved administrator email. A one-time code will be sent to the registered inbox.</p></section>
 <main class="wrap" id="adminApp" hidden>
 <div class="notice" id="backendNotice"><span>◆</span><div><b>Secure database:</b> Administrator sign-in is protected by server-side authorization. Live records load only after the approved administrator session is verified.</div></div>
 <div class="layout">
@@ -633,131 +633,60 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
  function mediaUrl(v){return v.video_type==="upload"?api.storage.from("federation-public-assets").getPublicUrl(v.storage_path).data.publicUrl:v.video_url;}
  async function load(){const host=$("videoRecords");host.className="empty";host.textContent="Loading videos…";const {data,error}=await api.from("federation_videos").select("*").order("created_at",{ascending:false});if(error){host.textContent="Could not load videos: "+error.message;return;}host.replaceChildren();if(!data?.length){host.className="empty";host.textContent="No videos yet. Select Add Video to publish the first one.";return;}host.className="timeline-list";data.forEach(v=>{const row=document.createElement("article");row.className="timeline-row";const thumb=document.createElement("div");thumb.style.cssText="width:82px;height:76px;border-radius:8px;background:#101d35;color:#d9b263;display:grid;place-items:center;font-size:28px";thumb.textContent="▶";const info=document.createElement("div"),h=document.createElement("h4"),desc=document.createElement("p"),state=document.createElement("span");h.textContent=v.title;desc.textContent=(v.video_type==="upload"?"Uploaded video":"Video URL")+" · "+(v.description||"");state.className="event-state"+(v.is_published?" live":"");state.textContent=v.is_published?"PUBLISHED":"DRAFT";info.append(h,desc,state);const actions=document.createElement("div");actions.className="event-actions";const edit=document.createElement("button");edit.className="event-secondary";edit.textContent="Edit";edit.type="button";edit.onclick=()=>editVideo(v);const toggle=document.createElement("button");toggle.className="event-secondary";toggle.textContent=v.is_published?"Unpublish":"Publish";toggle.type="button";toggle.onclick=async()=>{const {error}=await api.from("federation_videos").update({is_published:!v.is_published,updated_at:new Date().toISOString()}).eq("id",v.id);if(error)alert(error.message);else load();};const del=document.createElement("button");del.className="event-danger";del.textContent="Delete";del.type="button";del.onclick=async()=>{if(!confirm("Delete video “"+v.title+"”?"))return;const {error}=await api.from("federation_videos").delete().eq("id",v.id);if(error){alert(error.message);return;}if(v.storage_path)await api.storage.from("federation-public-assets").remove([v.storage_path]);load();};actions.append(edit,toggle,del);row.append(thumb,info,actions);host.append(row);});}
  function editVideo(v){reset();$("videoEditId").value=v.id;$("videoTitle").value=v.title||"";$("videoDescription").value=v.description||"";$("videoPublish").checked=!!v.is_published;$("videoSourceType").value=v.video_type;currentPath=v.storage_path||"";if(v.video_type==="url")$("videoUrl").value=v.video_url||"";else $("videoFileHint").textContent="Existing uploaded video (choose another file to replace).";$("saveVideoBtn").textContent="Save Changes";sourceChanged();form.hidden=false;form.scrollIntoView({behavior:"smooth",block:"start"});}
- form.addEventListener("submit",async e=>{e.preventDefault();const btn=$("saveVideoBtn"),id=$("videoEditId").value,type=$("videoSourceType").value,file=$("videoFile").files[0];let newPath="";btn.disabled=true;btn.textContent="Saving…";say("Saving video securely…");try{let storagePath=currentPath,url=null;if(type==="upload"){if(file){const ext=file.type==="video/webm"?"webm":file.type==="video/quicktime"?"mov":"mp4";storagePath="videos/"+crypto.randomUUID()+"."+ext;const {error}=await api.storage.from("federation-public-assets").upload(storagePath,file,{contentType:file.type,cacheControl:"3600",upsert:false});if(error)throw error;newPath=storagePath;}if(!storagePath)throw new Error("Please choose a video file.");}else{url=$("videoUrl").value.trim();if(!/^https:\/\//i.test(url))throw new Error("Please enter a valid HTTPS video URL.");if(!/(youtube\.com|youtu\.be|vimeo\.com|\.(mp4|webm|mov)(\?|#|$))/i.test(url))throw new Error("Use a YouTube, Vimeo or direct MP4/WebM/MOV URL.");storagePath=null;}const payload={title:$("videoTitle").value.trim(),description:$("videoDescription").value.trim(),video_type:type,video_url:url,storage_path:storagePath,is_published:$("videoPublish").checked,updated_at:new Date().toISOString()};let result;if(id)result=await api.from("federation_videos").update(payload).eq("id",id);else result=await api.from("federation_videos").insert(payload);if(result.error)throw result.error;if(id&&file&&currentPath)await api.storage.from("federation-public-assets").remove([currentPath]);form.hidden=true;reset();say("Video saved successfully.");await load();}catch(err){if(newPath)await api.storage.from("federation-public-assets").remove([newPath]);say(err.message||"Could not save video.");}finally{btn.disabled=false;btn.textContent=id?"Save Changes":"Save Video";}});
- async function init(){const {data}=await api.auth.getSession();if(data.session&&!$("adminApp").hidden&&!loaded){loaded=true;await load();}}
- const obs=new MutationObserver(init);obs.observe($("adminApp"),{attributes:true,attributeFilter:["hidden"]});api.auth.onAuthStateChange(()=>{loaded=false;init();});init();sourceChanged();
-})();
-<\/script>
-</body></html>";
-  w.document.write(printHtml);w.document.close();w.focus();w.print();
- });
-
- async function loadDashboard(){
-   const notice=document.getElementById("backendNotice");
-   const {data,error}=await client.functions.invoke("admin-dashboard",{body:{}});
-   if(error||!data||data.authorized!==true){
-     notice.innerHTML="<span>◆</span><div><b>Database connection:</b> Live dashboard data could not be loaded. Please refresh or sign in again.</div>";
-     return;
-   }
-   const c=data.counts||{};
-   const values={verified:c.verifiedMembers??c.members,unverified:c.pendingApplications,complaints:c.totalHelpRequests,testimonials:c.testimonials,members:c.members,applications:c.pendingApplications,donations:c.donations,requests:c.openRequests,team:c.team,events:c.events,messages:c.messages};
-   for(const [key,value] of Object.entries(values)){
-     const node=document.getElementById("metric-"+key);
-     if(node)node.textContent=String(value??0);
-   }
-   notice.innerHTML="<span>◆</span><div><b>Connected:</b> Live counts and recent records are being read from Supabase through a protected administrator-only function.</div>";
-   try{
-     const response=await fetch("https://urghiemtxhwhvoaivwge.supabase.co/functions/v1/public-visitor-analytics",{method:"POST",headers:{"Content-Type":"application/json","apikey":"sb_publishable_a01UQLsq6H2aVwwnoQM1bw_etwuXUJ0","Authorization":"Bearer sb_publishable_a01UQLsq6H2aVwwnoQM1bw_etwuXUJ0"},body:JSON.stringify({mode:"stats"})});
-     const stats=await response.json();
-     if(response.ok&&stats.success){
-       document.getElementById("adminVisitorTotal").textContent=Number(stats.total_visitors||0).toLocaleString("en-IN");
-       document.getElementById("adminVisitorToday").textContent=Number(stats.today_visitors||0).toLocaleString("en-IN");
-       document.getElementById("adminVisitorLive").textContent=Number(stats.live_visitors||0).toLocaleString("en-IN");
-       document.getElementById("visitorAnalyticsUpdated").textContent="Updated "+new Date().toLocaleString();
-       function fillVisitorReport(id,rows,periodFormatter){
-         const body=document.getElementById(id);body.replaceChildren();
-         if(!rows||!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=3;td.className="report-empty";td.textContent="No visitor records for this period yet.";tr.appendChild(td);body.appendChild(tr);return;}
-         const max=Math.max(1,...rows.map(row=>Number(row.visitors)||0));
-         rows.slice().sort((a,b)=>a.report_period.localeCompare(b.report_period)).reverse().forEach(row=>{
-           const tr=document.createElement("tr"),date=document.createElement("td"),count=document.createElement("td"),barCell=document.createElement("td"),bar=document.createElement("div"),fill=document.createElement("span");
-           date.textContent=periodFormatter(row.report_period);count.textContent=Number(row.visitors||0).toLocaleString("en-IN");
-           bar.className="report-bar";fill.style.width=(Number(row.visitors||0)/max*100)+"%";bar.appendChild(fill);barCell.appendChild(bar);
-           tr.append(date,count,barCell);body.appendChild(tr);
-         });
-       }
-       fillVisitorReport("dailyVisitorRows",stats.daily_report||[],value=>new Date(value+"T12:00:00+05:30").toLocaleDateString("en-IN",{day:"2-digit",month:"short"}));
-       fillVisitorReport("monthlyVisitorRows",stats.monthly_report||[],value=>{const [year,month]=value.split("-");return new Date(Number(year),Number(month)-1,1).toLocaleDateString("en-IN",{month:"short",year:"numeric"});});
-     }else{document.getElementById("visitorAnalyticsUpdated").textContent="Visitor statistics are temporarily unavailable."}
-   }catch(e){document.getElementById("visitorAnalyticsUpdated").textContent="Visitor statistics are temporarily unavailable."}
-   const safe=(value)=>String(value??"—");
-   function renderList(id,rows,fields,emptyText){
-     const host=document.getElementById(id); if(!host)return;
-     host.replaceChildren();
-     if(!rows||!rows.length){host.className="empty";host.textContent=emptyText;return;}
-     host.className="record-list";
-     const table=document.createElement("table");
-     table.style.cssText="width:100%;border-collapse:collapse;font-size:12px;text-align:left";
-     const head=document.createElement("tr");
-     fields.forEach(([label])=>{const th=document.createElement("th");th.textContent=label;th.style.cssText="padding:9px;border-bottom:1px solid #e5e7eb;color:#536174";head.appendChild(th)});
-     const thead=document.createElement("thead");thead.appendChild(head);table.appendChild(thead);
-     const tbody=document.createElement("tbody");
-     rows.forEach(row=>{const tr=document.createElement("tr");fields.forEach(([,key])=>{const td=document.createElement("td");td.textContent=safe(row[key]);td.style.cssText="padding:9px;border-bottom:1px solid #edf0f4;vertical-align:top;overflow-wrap:anywhere";tr.appendChild(td)});tbody.appendChild(tr)});
-     table.appendChild(tbody);host.appendChild(table);
-   }
-   const r=data.recent||{};
-   renderList("applicationRecords",r.applications,[["Application","application_no"],["Name","full_name"],["Mobile","mobile"],["Fee (₹)","membership_fee"],["Status","status"]],"No membership applications received yet.");
-   renderList("helpRecords",r.helpRequests,[["Name","full_name"],["Subject","subject"],["Category","category"],["Status","status"]],"No help requests received yet.");
-   renderList("donationRecords",r.donations,[["Donor","donor_name"],["Amount (₹)","amount"],["Campaign","campaign_name"],["Payment status","payment_status"]],"No donation records received yet.");
-   renderList("messageRecords",r.messages,[["Name","full_name"],["Subject","subject"],["Email","email"],["Status","status"]],"No contact messages received yet.");
-   await loadTeamRecords();
-   await loadEventRecords();
-   const latest=document.getElementById("latestActivity");
-   if(latest){latest.className="muted";latest.textContent="Dashboard updated "+new Date(data.generatedAt||Date.now()).toLocaleString();}
- }
-
- async function authorize(){
-   const {data:{user},error:userError}=await client.auth.getUser();
-   if(userError||!user){showGate();return false}
-   if((user.email||"").toLowerCase()!==allowedEmail){await client.auth.signOut();showGate();message("This email is not authorized for the administrator panel.");return false}
-   const {data,error}=await client.functions.invoke("admin-authorize",{body:{}});
-   if(error||!data||data.authorized!==true){await client.auth.signOut();showGate();message("Administrator authorization failed. Contact the project owner.");return false}
-   showApp();await loadDashboard();await loadParticipantRecords();await loadCoordinators();return true
- }
- form.addEventListener("submit",async e=>{
-   e.preventDefault();
-   const button=form.querySelector('button[type="submit"]');
+ let otpRequested=false;
+ async function sendAdminOtp(button){
    const email=document.getElementById("adminEmail").value.trim().toLowerCase();
-   const password=document.getElementById("adminPassword").value;
    if(email!==allowedEmail){message("Only the approved administrator email can sign in.");return}
-   if(!password){message("Please enter your administrator password.");return}
-   button.disabled=true;button.textContent="Checking securely…";message("Connecting to secure administrator login…");
+   button.disabled=true;const original=button.textContent;button.textContent="Sending OTP…";
+   message("Sending a secure one-time code to the administrator email…");
    try{
-     const {data,error}=await client.auth.signInWithPassword({email,password});
+     const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
      if(error){
        const raw=String(error.message||"");
        const lower=raw.toLowerCase();
-       if(lower.includes("invalid login credentials"))message("The email or password is incorrect. Please check it or use Forgot Password.");
-       else if(lower.includes("email not confirmed"))message("Administrator email is not verified. Check the inbox for the confirmation email.");
-       else if(lower.includes("rate limit")||lower.includes("too many"))message("Too many attempts. Please wait a few minutes before trying again.");
-       else message("Login failed: "+raw);
+       if(lower.includes("rate limit")||lower.includes("too many"))message("OTP request limit reached. Please wait before requesting another code.");
+       else message("OTP could not be sent: "+raw);
        return;
      }
-     if(!data.session){message("Login response received, but no active session was created. Please try again.");return}
-     if(await authorize())message("Administrator access verified.");
-   }catch(error){message("Login service error: "+String(error?.message||error||"Please check your internet connection."));}
-   finally{button.disabled=false;button.textContent="Sign In Securely →";}
+     otpRequested=true;
+     document.getElementById("otpStep").hidden=false;
+     document.getElementById("adminOtp").disabled=false;
+     document.getElementById("adminOtp").required=true;
+     document.getElementById("adminOtp").focus();
+     message("OTP sent to "+email+". Check Inbox, Spam and Promotions.");
+   }catch(error){message("Login service error: "+String(error?.message||error));}
+   finally{button.disabled=false;button.textContent=original;}
+ }
+ form.addEventListener("submit",async e=>{
+   e.preventDefault();
+   if(otpRequested){message("Enter the 6-digit code and select Verify OTP & Sign In.");return}
+   await sendAdminOtp(document.getElementById("sendOtpBtn"));
  });
- document.getElementById("createAccountBtn").addEventListener("click",async()=>{
-   const email=document.getElementById("adminEmail").value.trim().toLowerCase(),password=document.getElementById("adminPassword").value;
-   if(email!==allowedEmail){message("Account creation is restricted to the approved administrator email.");return}
-   if(password.length<8){message("Choose a password with at least 8 characters.");return}
-   message("Creating administrator account...");
-   const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:location.href.split("#")[0]}});
-   if(error){message(error.message);return}
-   if(data.session){if(await authorize())message("Administrator account created and verified.");}
-   else message("Account request submitted. Check the administrator email inbox and confirm the address, then return here to sign in.");
+ document.getElementById("resendOtpBtn").addEventListener("click",async()=>{
+   otpRequested=false;document.getElementById("adminOtp").value="";
+   await sendAdminOtp(document.getElementById("resendOtpBtn"));
  });
- document.getElementById("resetPasswordBtn").addEventListener("click",async()=>{
+ document.getElementById("verifyOtpBtn").addEventListener("click",async()=>{
    const email=document.getElementById("adminEmail").value.trim().toLowerCase();
-   if(email!==allowedEmail){message("Enter the approved administrator email first.");return}
-   const button=document.getElementById("resetPasswordBtn");
-   button.disabled=true;message("Sending password reset email…");
+   const token=document.getElementById("adminOtp").value.trim();
+   if(email!==allowedEmail){message("Only the approved administrator email can sign in.");return}
+   if(!/^[0-9]{6}$/.test(token)){message("Enter the 6-digit OTP sent to your email.");return}
+   const button=document.getElementById("verifyOtpBtn");
+   button.disabled=true;button.textContent="Verifying securely…";message("Verifying one-time code…");
    try{
-     const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/password-recovery.html"});
-     if(error)message("Password reset email could not be sent: "+error.message);
-     else message("Password reset email requested for "+email+". Check Inbox, Spam and Promotions.");
-   }catch(error){message("Password reset error: "+String(error?.message||error));}
-   finally{button.disabled=false;}
+     const {data,error}=await client.auth.verifyOtp({email,token,type:"email"});
+     if(error){
+       const raw=String(error.message||"");
+       if(raw.toLowerCase().includes("expired"))message("This OTP has expired. Request a new code.");
+       else if(raw.toLowerCase().includes("invalid"))message("The OTP is incorrect or expired. Check the code or request a new one.");
+       else message("OTP verification failed: "+raw);
+       return;
+     }
+     if(!data.session){message("OTP accepted, but no active session was created. Please request a new code.");return}
+     otpRequested=false;
+     if(await authorize())message("Administrator access verified. Welcome.");
+   }catch(error){message("Verification service error: "+String(error?.message||error));}
+   finally{button.disabled=false;button.textContent="Verify OTP & Sign In →";}
  });
  logout.addEventListener("click",async()=>{await client.auth.signOut();showGate();message("You have signed out.")});
  client.auth.getSession().then(async({data,error})=>{if(error){try{localStorage.removeItem("japsf-admin-auth")}catch(_){}showGate();message("Your previous login session expired. Please sign in again.");return}if(data.session)await authorize()}).catch(()=>{try{localStorage.removeItem("japsf-admin-auth")}catch(_){}showGate();message("Login session could not be restored. Please sign in again.")});
