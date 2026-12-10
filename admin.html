@@ -74,7 +74,7 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
 <body>
 <header class="top"><div class="top-left"><button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation">☰</button><div class="brand"><div class="brand-mark"><img src="./logo.png" alt="Jathedar Akali Phula Singh Federation logo"></div><div><h1>Jathedar Akali Phula Singh Federation</h1><p>Administration Workspace</p></div></div></div><div class="top-right"><span class="secure">✦ SECURE ADMIN ACCESS</span><span class="admin-mail">helpline.japsf@gmail.com</span><button class="logout" id="logoutBtn" hidden>Sign out</button></div></header>
 <section id="loginGate"><div class="login-icon"><img src="./logo.png" alt="Jathedar Akali Phula Singh Federation logo"></div><div class="eyebrow">Authorized personnel only</div><h2>Welcome back</h2><p class="muted">Sign in to access the Federation administration workspace.</p>
-<form id="authForm"><label for="adminEmail">Administrator Email</label><input id="adminEmail" type="email" value="helpline.japsf@gmail.com" autocomplete="username" required><button type="button" id="sendOtpBtn">Send Email OTP →</button><div id="otpStep" hidden><label for="adminOtp">6-Digit Email OTP</label><input id="adminOtp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Enter 6-digit code" disabled><button type="button" id="verifyOtpBtn">Verify OTP & Sign In →</button><button type="button" class="secondary" id="resendOtpBtn">Resend OTP</button></div></form><div id="authMessage" role="status" aria-live="polite"></div><p class="muted">Secure access is restricted to the approved administrator email. A one-time code will be sent to the registered inbox.</p></section>
+<form id="authForm"><label for="adminEmail">Administrator Email</label><input id="adminEmail" type="email" value="helpline.japsf@gmail.com" autocomplete="username" required><label for="adminPassword">Password</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Enter administrator password" required><button type="submit" id="passwordLoginBtn">Sign In Securely →</button><button type="button" class="secondary" id="forgotPasswordBtn">Forgot Password?</button></form><div id="authMessage" role="status" aria-live="polite"></div><p class="muted">Secure access is restricted to the approved administrator email and verified administrator permissions.</p></section>
 <main class="wrap" id="adminApp" hidden>
 <div class="notice" id="backendNotice"><span>◆</span><div><b>Secure database:</b> Administrator sign-in is protected by server-side authorization. Live records load only after the approved administrator session is verified.</div></div>
 <div class="layout">
@@ -722,64 +722,34 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
    })();
    try{return await authorizeInFlight}finally{authorizeInFlight=null}
  }
- let otpRequested=false;
- async function sendAdminOtp(button){
-   const email=document.getElementById("adminEmail").value.trim().toLowerCase();
-   if(email!==allowedEmail){message("Only the approved administrator email can sign in.");return}
-   button.disabled=true;const original=button.textContent;button.textContent="Sending OTP…";
-   message("Sending a secure one-time code to the administrator email…");
-   try{
-     const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+"/admin.html"}});
-     if(error){
-       const raw=String(error.message||"");
-       const lower=raw.toLowerCase();
-       if(lower.includes("rate limit")||lower.includes("too many"))message("OTP request limit reached. Please wait before requesting another code.");
-       else message("OTP could not be sent: "+raw);
-       return;
-     }
-     otpRequested=true;
-     document.getElementById("otpStep").hidden=false;
-     document.getElementById("adminOtp").disabled=false;
-     document.getElementById("adminOtp").required=true;
-     document.getElementById("adminOtp").focus();
-     message("OTP sent to "+email+". Check Inbox, Spam and Promotions.");
-   }catch(error){message("Login service error: "+String(error?.message||error));}
-   finally{button.disabled=false;button.textContent=original;}
- }
- document.getElementById("sendOtpBtn").addEventListener("click",async()=>{await sendAdminOtp(document.getElementById("sendOtpBtn"));});
  form.addEventListener("submit",async e=>{
    e.preventDefault();
-   if(otpRequested){message("Enter the 6-digit code and select Verify OTP & Sign In.");return}
-   await sendAdminOtp(document.getElementById("sendOtpBtn"));
- });
- document.getElementById("resendOtpBtn").addEventListener("click",async()=>{
-   otpRequested=false;document.getElementById("adminOtp").value="";
-   await sendAdminOtp(document.getElementById("resendOtpBtn"));
- });
- document.getElementById("verifyOtpBtn").addEventListener("click",async()=>{
    const email=document.getElementById("adminEmail").value.trim().toLowerCase();
-   const token=document.getElementById("adminOtp").value.trim();
+   const password=document.getElementById("adminPassword").value;
    if(email!==allowedEmail){message("Only the approved administrator email can sign in.");return}
-   if(!/^[0-9]{6}$/.test(token)){message("Enter the 6-digit OTP sent to your email.");return}
-   const button=document.getElementById("verifyOtpBtn");
-   button.disabled=true;button.textContent="Verifying securely…";message("Verifying one-time code…");
+   if(!password){message("Enter the administrator password.");return}
+   const button=document.getElementById("passwordLoginBtn");
+   button.disabled=true;button.textContent="Signing in securely…";message("Checking administrator credentials…");
    try{
-     const {data,error}=await client.auth.verifyOtp({email,token,type:"email"});
-     if(error){
-       const raw=String(error.message||"");
-       if(raw.toLowerCase().includes("expired"))message("This OTP has expired. Request a new code.");
-       else if(raw.toLowerCase().includes("invalid"))message("The OTP is incorrect or expired. Check the code or request a new one.");
-       else message("OTP verification failed: "+raw);
-       return;
-     }
-     if(!data.session){message("OTP accepted, but no active session was created. Please request a new code.");return}
-     otpRequested=false;
+     const {data,error}=await client.auth.signInWithPassword({email,password});
+     if(error){message("Sign-in failed: "+String(error.message||"Check your email and password."));return}
+     if(!data.session){message("Sign-in did not create an active session. Please try again.");return}
      if(await authorize())message("Administrator access verified. Welcome.");
-   }catch(error){message("Verification service error: "+String(error?.message||error));}
-   finally{button.disabled=false;button.textContent="Verify OTP & Sign In →";}
+   }catch(error){message("Login service error: "+String(error?.message||error));}
+   finally{button.disabled=false;button.textContent="Sign In Securely →";}
  });
- function resetAdminOtp(){otpRequested=false;const step=document.getElementById("otpStep"),field=document.getElementById("adminOtp");step.hidden=true;field.value="";field.required=false;field.disabled=true;}
- logout.addEventListener("click",async()=>{await client.auth.signOut();resetAdminOtp();showGate();message("You have signed out.")});
+ document.getElementById("forgotPasswordBtn").addEventListener("click",async()=>{
+   const email=document.getElementById("adminEmail").value.trim().toLowerCase();
+   if(email!==allowedEmail){message("Only the approved administrator email can request a password reset.");return}
+   const button=document.getElementById("forgotPasswordBtn");button.disabled=true;message("Requesting a secure password-reset email…");
+   try{
+     const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/admin.html"});
+     if(error)message("Password-reset email could not be sent: "+String(error.message||error));
+     else message("Password-reset email requested. Check Inbox and Spam.");
+   }catch(error){message("Password-reset service error: "+String(error?.message||error));}
+   finally{button.disabled=false;}
+ });
+ logout.addEventListener("click",async()=>{await client.auth.signOut();document.getElementById("adminPassword").value="";showGate();message("You have signed out.")});
  client.auth.getSession().then(async({data,error})=>{if(error){try{localStorage.removeItem("japsf-admin-auth")}catch(_){}showGate();message("Your previous login session expired. Please sign in again.");return}if(data.session)await authorize()}).catch(()=>{try{localStorage.removeItem("japsf-admin-auth")}catch(_){}showGate();message("Login session could not be restored. Please sign in again.")});
  const side=document.querySelector(".side");document.getElementById("menuToggle").addEventListener("click",()=>side.classList.toggle("open"));document.querySelectorAll(".side a").forEach(link=>link.addEventListener("click",()=>{document.querySelectorAll(".side a").forEach(item=>item.classList.remove("active"));link.classList.add("active");side.classList.remove("open")}));
 })();
