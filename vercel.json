@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/gurbani-api/:path*",
+      "destination": "https://gurbanisoul.com/api/:path*"
+    }
+  ]
+}
