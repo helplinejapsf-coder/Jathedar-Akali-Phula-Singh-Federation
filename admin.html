@@ -202,6 +202,24 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
  window.__japsfAdminClient=client;
  const gate=document.getElementById("loginGate"),app=document.getElementById("adminApp"),msg=document.getElementById("authMessage"),form=document.getElementById("authForm"),logout=document.getElementById("logoutBtn");
  const allowedEmail="helpline.japsf@gmail.com";
+ // Initialize password login before optional dashboard modules.
+ form.addEventListener("submit",async e=>{
+   e.preventDefault();
+   const email=document.getElementById("adminEmail").value.trim().toLowerCase();
+   const password=document.getElementById("adminPassword").value;
+   if(email!==allowedEmail){message("Only the approved administrator email can sign in.");return}
+   if(!password){message("Enter the administrator password.");return}
+   const button=document.getElementById("passwordLoginBtn");
+   button.disabled=true;button.textContent="Signing in securely…";message("Checking administrator credentials…");
+   try{
+     const {data,error}=await client.auth.signInWithPassword({email,password});
+     if(error){message("Sign-in failed: "+String(error.message||"Check your email and password."));return}
+     if(!data.session){message("Sign-in did not create an active session. Please try again.");return}
+     if(await authorize())message("Administrator access verified. Welcome.");
+   }catch(error){message("Login service error: "+String(error?.message||error));}
+   finally{button.disabled=false;button.textContent="Sign In Securely →";}
+ });
+
  
  const coordinatorForm=document.getElementById("coordinatorForm");
  const coordinatorFeedback=document.getElementById("coordinatorFeedback");
@@ -722,22 +740,6 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
    })();
    try{return await authorizeInFlight}finally{authorizeInFlight=null}
  }
- form.addEventListener("submit",async e=>{
-   e.preventDefault();
-   const email=document.getElementById("adminEmail").value.trim().toLowerCase();
-   const password=document.getElementById("adminPassword").value;
-   if(email!==allowedEmail){message("Only the approved administrator email can sign in.");return}
-   if(!password){message("Enter the administrator password.");return}
-   const button=document.getElementById("passwordLoginBtn");
-   button.disabled=true;button.textContent="Signing in securely…";message("Checking administrator credentials…");
-   try{
-     const {data,error}=await client.auth.signInWithPassword({email,password});
-     if(error){message("Sign-in failed: "+String(error.message||"Check your email and password."));return}
-     if(!data.session){message("Sign-in did not create an active session. Please try again.");return}
-     if(await authorize())message("Administrator access verified. Welcome.");
-   }catch(error){message("Login service error: "+String(error?.message||error));}
-   finally{button.disabled=false;button.textContent="Sign In Securely →";}
- });
  document.getElementById("forgotPasswordBtn").addEventListener("click",async()=>{
    const email=document.getElementById("adminEmail").value.trim().toLowerCase();
    if(email!==allowedEmail){message("Only the approved administrator email can request a password reset.");return}
