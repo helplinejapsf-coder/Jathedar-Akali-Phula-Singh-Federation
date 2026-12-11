@@ -768,18 +768,32 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
    })();
    try{return await authorizeInFlight}finally{authorizeInFlight=null}
  }
- document.getElementById("forgotPasswordBtn").addEventListener("click",async()=>{
+ const forgotButton=document.getElementById("forgotPasswordBtn");
+ forgotButton.addEventListener("click",async(event)=>{
+   event.preventDefault();
+   if(forgotButton.disabled)return;
    const email=document.getElementById("adminEmail").value.trim().toLowerCase();
-   if(email!==allowedEmail){message("Only the approved administrator email can request a password reset.");return}
-   const button=document.getElementById("forgotPasswordBtn");button.disabled=true;message("Requesting a secure password-reset email…");
+   if(email!==allowedEmail){message("Use the approved administrator email: helpline.japsf@gmail.com");return;}
+   forgotButton.disabled=true;
+   const originalText=forgotButton.textContent;
+   forgotButton.textContent="Sending…";
+   message("Connecting to password recovery…");
    try{
-     message("Connecting to secure password-reset service…");
-     await ensureClient();
-     const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/admin-reset-password.html"});
-     if(error)message("Password-reset email could not be sent: "+String(error.message||error));
-     else message("Password-reset email request accepted. Check Inbox and Spam. Open the newest email link on this same website.");
-   }catch(error){message("Password-reset service error: "+String(error?.message||error));}
-   finally{button.disabled=false;}
+     const api=await ensureClient();
+     const {data,error}=await api.auth.resetPasswordForEmail(email,{
+       redirectTo:"https://www.jathedarakaliphulasinghfederation.in/admin-reset-password.html"
+     });
+     if(error)throw error;
+     message("Reset email request sent. Check Inbox and Spam. Open the newest email on this device.");
+   }catch(error){
+     const detail=String(error?.message||error||"Unknown error");
+     message(detail.toLowerCase().includes("rate limit")
+       ?"Email limit reached. Wait before requesting another reset email."
+       :"Reset email failed: "+detail);
+   }finally{
+     forgotButton.disabled=false;
+     forgotButton.textContent=originalText;
+   }
  });
  logout.addEventListener("click",async()=>{await client.auth.signOut();document.getElementById("adminPassword").value="";showGate();message("You have signed out.")});
  ensureClient().then(api=>api.auth.getSession()).then(async({data,error})=>{if(error){try{localStorage.removeItem("japsf-admin-auth")}catch(_){}showGate();message("Your previous login session expired. Please sign in again.");return}if(data.session)await authorize()}).catch(()=>{showGate();message("Login service is ready when you press Sign In. If it cannot connect, reload the page or change network.")});
