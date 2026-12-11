@@ -217,7 +217,7 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
        };
        attempt();
      });
-     await libraryPromise;
+     try{await libraryPromise;}catch(loadError){libraryPromise=null;throw loadError;}
    }
    if(!client)client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:"japsf-admin-auth",autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
    window.__japsfAdminClient=client;
