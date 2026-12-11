@@ -770,9 +770,11 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
    if(email!==allowedEmail){message("Only the approved administrator email can request a password reset.");return}
    const button=document.getElementById("forgotPasswordBtn");button.disabled=true;message("Requesting a secure password-reset email…");
    try{
+     message("Connecting to secure password-reset service…");
+     await ensureClient();
      const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/admin-reset-password.html"});
      if(error)message("Password-reset email could not be sent: "+String(error.message||error));
-     else message("Password-reset email requested. Check Inbox and Spam.");
+     else message("Password-reset email request accepted. Check Inbox and Spam. Open the newest email link on this same website.");
    }catch(error){message("Password-reset service error: "+String(error?.message||error));}
    finally{button.disabled=false;}
  });
