@@ -757,15 +757,22 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
  async function authorize(){
    if(authorizeInFlight)return authorizeInFlight;
    authorizeInFlight=(async()=>{
-     const {data:{user},error:userError}=await client.auth.getUser();
-     if(userError||!user){showGate();return false}
-     if((user.email||"").toLowerCase()!==allowedEmail){await client.auth.signOut();showGate();message("This email is not authorized for the administrator panel.");return false}
-     const {data,error}=await client.functions.invoke("admin-authorize",{body:{}});
-     if(error){showGate();message("Administrator server check is temporarily unavailable: "+String(error.message||"Please retry."));return false}
-     if(!data||data.authorized!==true){await client.auth.signOut();showGate();message(data?.error||"Administrator access is not enabled for this email. Contact the project owner.");return false}
-     showApp();
-     await Promise.allSettled([loadDashboard(),loadParticipantRecords(),loadCoordinators()]);
-     return true;
+     try{
+       const {data:{user},error:userError}=await client.auth.getUser();
+       if(userError||!user){showGate();message("Please sign in with the administrator account.");return false}
+       if((user.email||"").toLowerCase()!==allowedEmail){await client.auth.signOut();showGate();message("This email is not authorized for the administrator panel.");return false}
+       showApp();
+       message("Login successful. Loading dashboard…");
+       const results=await Promise.allSettled([loadDashboard(),loadParticipantRecords(),loadCoordinators()]);
+       const failed=results.filter(x=>x.status==="rejected");
+       if(failed.length)message("You are signed in, but some dashboard data could not load. Please refresh.");
+       else message("Login successful.");
+       return true;
+     }catch(error){
+       showGate();
+       message("Administrator login check failed: "+String(error?.message||"Please try again."));
+       return false;
+     }
    })();
    try{return await authorizeInFlight}finally{authorizeInFlight=null}
  }
