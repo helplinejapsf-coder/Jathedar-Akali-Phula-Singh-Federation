@@ -200,10 +200,29 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
  const SUPABASE_URL="https://urghiemtxhwhvoaivwge.supabase.co";
  const SUPABASE_PUBLISHABLE_KEY="sb_publishable_a01UQLsq6H2aVwwnoQM1bw_etwuXUJ0";
  const gate=document.getElementById("loginGate"),app=document.getElementById("adminApp"),msg=document.getElementById("authMessage"),form=document.getElementById("authForm"),logout=document.getElementById("logoutBtn");
- if(!window.supabase||typeof window.supabase.createClient!=="function"){if(msg)msg.textContent="Login service could not load. Check your internet connection, then refresh this page.";return;}
- let client;
- try{client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:"japsf-admin-auth",autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});}catch(startupError){if(msg)msg.textContent="Login service startup error: "+String(startupError&&startupError.message||startupError);return;}
- window.__japsfAdminClient=client;
+ let client=null;
+ let libraryPromise=null;
+ async function ensureClient(){
+   if(client&&client.auth)return client;
+   if(!window.supabase||typeof window.supabase.createClient!=="function"){
+     if(!libraryPromise)libraryPromise=new Promise((resolve,reject)=>{
+       const urls=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js","https://unpkg.com/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"];
+       let index=0;
+       const attempt=()=>{
+         if(window.supabase&&typeof window.supabase.createClient==="function"){resolve();return;}
+         if(index>=urls.length){reject(new Error("Secure login library could not load. Check your internet connection and reload."));return;}
+         const script=document.createElement("script");script.src=urls[index++];script.async=true;
+         script.onload=()=>window.supabase&&typeof window.supabase.createClient==="function"?resolve():attempt();
+         script.onerror=attempt;document.head.appendChild(script);
+       };
+       attempt();
+     });
+     await libraryPromise;
+   }
+   if(!client)client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:"japsf-admin-auth",autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
+   window.__japsfAdminClient=client;
+   return client;
+ }
  const allowedEmail="helpline.japsf@gmail.com";
  // Bind both the form submit and the visible button; report startup failures on the login screen.
  async function performAdminLogin(){
@@ -212,9 +231,10 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
    const button=document.getElementById("passwordLoginBtn");
    if(email!==allowedEmail){message("Only the approved administrator email can sign in.");return}
    if(!password){message("Enter the administrator password.");return}
-   if(!window.supabase||!client||!client.auth){message("Login service did not load. Refresh this page or try another network.");return}
-   button.disabled=true;button.textContent="Signing in securely…";message("Checking administrator credentials…");
+   button.disabled=true;button.textContent="Signing in securely…";message("Loading secure login service…");
    try{
+     await ensureClient();
+     message("Checking administrator credentials…");
      const {data,error}=await client.auth.signInWithPassword({email,password});
      if(error){message("Sign-in failed: "+String(error.message||"Check your email and password."));return}
      if(!data.session){message("Sign-in did not create an active session. Please try again.");return}
@@ -757,7 +777,7 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
    finally{button.disabled=false;}
  });
  logout.addEventListener("click",async()=>{await client.auth.signOut();document.getElementById("adminPassword").value="";showGate();message("You have signed out.")});
- client.auth.getSession().then(async({data,error})=>{if(error){try{localStorage.removeItem("japsf-admin-auth")}catch(_){}showGate();message("Your previous login session expired. Please sign in again.");return}if(data.session)await authorize()}).catch(()=>{try{localStorage.removeItem("japsf-admin-auth")}catch(_){}showGate();message("Login session could not be restored. Please sign in again.")});
+ ensureClient().then(api=>api.auth.getSession()).then(async({data,error})=>{if(error){try{localStorage.removeItem("japsf-admin-auth")}catch(_){}showGate();message("Your previous login session expired. Please sign in again.");return}if(data.session)await authorize()}).catch(()=>{showGate();message("Login service is ready when you press Sign In. If it cannot connect, reload the page or change network.")});
  const side=document.querySelector(".side");document.getElementById("menuToggle").addEventListener("click",()=>side.classList.toggle("open"));document.querySelectorAll(".side a").forEach(link=>link.addEventListener("click",()=>{document.querySelectorAll(".side a").forEach(item=>item.classList.remove("active"));link.classList.add("active");side.classList.remove("open")}));
 })();
 </script>
