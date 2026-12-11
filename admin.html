@@ -203,14 +203,14 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
  window.__japsfAdminClient=client;
  const gate=document.getElementById("loginGate"),app=document.getElementById("adminApp"),msg=document.getElementById("authMessage"),form=document.getElementById("authForm"),logout=document.getElementById("logoutBtn");
  const allowedEmail="helpline.japsf@gmail.com";
- // Initialize password login before optional dashboard modules.
- form.addEventListener("submit",async e=>{
-   e.preventDefault();
+ // Bind both the form submit and the visible button; report startup failures on the login screen.
+ async function performAdminLogin(){
    const email=document.getElementById("adminEmail").value.trim().toLowerCase();
    const password=document.getElementById("adminPassword").value;
+   const button=document.getElementById("passwordLoginBtn");
    if(email!==allowedEmail){message("Only the approved administrator email can sign in.");return}
    if(!password){message("Enter the administrator password.");return}
-   const button=document.getElementById("passwordLoginBtn");
+   if(!window.supabase||!client||!client.auth){message("Login service did not load. Refresh this page or try another network.");return}
    button.disabled=true;button.textContent="Signing in securely…";message("Checking administrator credentials…");
    try{
      const {data,error}=await client.auth.signInWithPassword({email,password});
@@ -219,7 +219,9 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
      if(await authorize())message("Administrator access verified. Welcome.");
    }catch(error){message("Login service error: "+String(error?.message||error));}
    finally{button.disabled=false;button.textContent="Sign In Securely →";}
- });
+ }
+ form.addEventListener("submit",e=>{e.preventDefault();performAdminLogin();});
+ document.getElementById("passwordLoginBtn").addEventListener("click",e=>{e.preventDefault();performAdminLogin();});
 
  
  const coordinatorForm=document.getElementById("coordinatorForm");
