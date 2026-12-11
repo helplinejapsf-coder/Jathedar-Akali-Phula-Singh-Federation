@@ -662,7 +662,7 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
   if(!w){alert("Please allow pop-ups to print the participant list.");return;}
   const safe=v=>participantText(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const body=rows.map(p=>"<tr>"+[p.participant_code,p.full_name,p.mobile,p.email,p.event_title,participantDate(p.created_at),p.status].map(v=>"<td>"+safe(v)+"</td>").join("")+"</tr>").join("");
-  const printHtml="<!doctype html><html><head><title>JAPSF Participant List</title><style>body{font:12px Arial;padding:20px}h2{color:#101d35}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:7px;text-align:left}th{background:#f3eee4}</style></head><body><h2>Jathedar Akali Phula Singh Federation — Participant List</h2><table><thead><tr><th>Registration ID</th><th>Name</th><th>Mobile</th><th>Email</th><th>Event</th><th>Date</th><th>Status</th></tr></thead><tbody>"+body+"</tbody></table><script>
+   const printHtml="<!doctype html><html><head><title>JAPSF Participant List</title><style>body{font:12px Arial;padding:20px}h2{color:#101d35}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:7px;text-align:left}th{background:#f3eee4}</style></head><body><h2>Jathedar Akali Phula Singh Federation — Participant List</h2><table><thead><tr><th>Registration ID</th><th>Name</th><th>Mobile</th><th>Email</th><th>Event</th><th>Date</th><th>Status</th></tr></thead><tbody>"+body+"</tbody></table></body></html>";
 /* JAPSF video gallery administration */
 (function(){
  const SUPABASE_URL="https://urghiemtxhwhvoaivwge.supabase.co",KEY="sb_publishable_a01UQLsq6H2aVwwnoQM1bw_etwuXUJ0";
@@ -684,9 +684,7 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
  async function init(){const {data}=await api.auth.getSession();if(data.session&&!$("adminApp").hidden&&!loaded){loaded=true;await load();}}
  const obs=new MutationObserver(init);obs.observe($("adminApp"),{attributes:true,attributeFilter:["hidden"]});api.auth.onAuthStateChange(()=>{loaded=false;init();});init();sourceChanged();
 })();
-<\/script>
 
-</body></html>";
   w.document.write(printHtml);w.document.close();w.focus();w.print();
  });
 
