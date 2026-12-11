@@ -199,9 +199,11 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
 (function(){
  const SUPABASE_URL="https://urghiemtxhwhvoaivwge.supabase.co";
  const SUPABASE_PUBLISHABLE_KEY="sb_publishable_a01UQLsq6H2aVwwnoQM1bw_etwuXUJ0";
- const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:"japsf-admin-auth",autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
- window.__japsfAdminClient=client;
  const gate=document.getElementById("loginGate"),app=document.getElementById("adminApp"),msg=document.getElementById("authMessage"),form=document.getElementById("authForm"),logout=document.getElementById("logoutBtn");
+ if(!window.supabase||typeof window.supabase.createClient!=="function"){if(msg)msg.textContent="Login service could not load. Check your internet connection, then refresh this page.";return;}
+ let client;
+ try{client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:"japsf-admin-auth",autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});}catch(startupError){if(msg)msg.textContent="Login service startup error: "+String(startupError&&startupError.message||startupError);return;}
+ window.__japsfAdminClient=client;
  const allowedEmail="helpline.japsf@gmail.com";
  // Bind both the form submit and the visible button; report startup failures on the login screen.
  async function performAdminLogin(){
