@@ -761,7 +761,7 @@ function federationGurbaniPage(kind){
 function initFederationGurbaniReader(kind){
  const root=document.getElementById('federationGurbaniReader');if(!root)return;
  const status=root.querySelector('#gbStatus'),host=root.querySelector('#gbLines');
- const endpoint='https://api.gurbaninow.com/v2/';
+ const endpoint='/gurbani-api/';
  let currentAng=1,activeBani=0,requestNo=0;
  const banis=[
   {name:'ਜਪੁਜੀ ਸਾਹਿਬ / Japji Sahib',query:'Japji Sahib',source:'G'},
@@ -781,7 +781,7 @@ function initFederationGurbaniReader(kind){
    const gurmukhi=pick(line.gurmukhi,['unicode','text'])||pick(line,['unicode','gurmukhi','text']);
    const tr=line.translation||{};
    const punjabi=pick(tr,['punjabi','pa','punjabi_translation'])||pick(line,['punjabi','translation_pa']);
-   const english=pick(tr,['english','en','english_translation'])||pick(line,['english','translation_en']);
+   const english=pick(tr,['english','en','english_translation'])||pick(line,['en','english','translation_en']);
    if(!gurmukhi)return;
    const card=document.createElement('article');card.className='gb-line';
    const g=document.createElement('div');g.className='gb-gurmukhi';g.lang='pa';g.textContent=gurmukhi;card.appendChild(g);
@@ -802,23 +802,24 @@ function initFederationGurbaniReader(kind){
   activeBani=index;root.querySelectorAll('[data-bani-index]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.baniIndex)===index)));
   const bani=banis[index],id=++requestNo;status.textContent=bani.name+' ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ… / Loading…';host.replaceChildren();
   try{
-   const url=endpoint+'search/'+encodeURIComponent(bani.query)+'?source='+bani.source+'&searchtype=3&results=100';
-   const res=await fetch(url,{headers:{Accept:'application/json'}});if(!res.ok)throw new Error('HTTP '+res.status);
-   const data=await res.json();if(id!==requestNo)return;
-   const results=data.results||data.page||data.shabads||[];
-   const rows=Array.isArray(results)?results:[];
-   const match=rows.find(x=>(x.line||x).shabadid||(x.line||x).shabad_id);
-   const line=match&&(match.line||match);
-   const shabadId=line&&(line.shabadid||line.shabad_id);
-   if(!shabadId)throw new Error('No matching composition was found');
-   const sr=await fetch(endpoint+'shabad/'+encodeURIComponent(shabadId),{headers:{Accept:'application/json'}});
-   if(!sr.ok)throw new Error('Composition unavailable');
-   const sd=await sr.json();if(id!==requestNo)return;
-   const composition=sd.shabad||sd;
-   renderLines(composition.page||composition.lines||composition.shabad||[]);
-   if(!host.children.length)throw new Error('No lines were returned');
-   status.textContent=bani.name+' · '+host.children.length+' ਪੰਕਤੀਆਂ / lines';
-  }catch(e){if(id!==requestNo)return;status.textContent='ਇਹ ਬਾਣੀ ਇਸ ਵੇਲੇ ਸਰੋਤ ਤੋਂ ਪ੍ਰਾਪਤ ਨਹੀਂ ਹੋ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਫੈਡਰੇਸ਼ਨ ਨੂੰ ਸੂਚਿਤ ਕਰੋ। / This bani could not be loaded from the selected source right now.';}
+   const registryResponse=await fetch(endpoint+'banis',{headers:{Accept:'application/json'}});
+   if(!registryResponse.ok)throw new Error('Nitnem registry HTTP '+registryResponse.status);
+   const registry=await registryResponse.json();
+   const available=registry.banis||[];
+   const terms=[
+    ['japji','japji sahib'],['jaap','jaap sahib'],['tav','tav prasad savaiye'],['chaupai','chaupai sahib'],
+    ['anand','anand sahib'],['rehras','rehras sahib'],['sohila','kirtan sohila']
+   ][index];
+   const norm=v=>String(v||'').toLowerCase().replace(/[^a-z]/g,'');
+   const entry=available.find(x=>norm(x.key).includes(terms[0])||norm(x.title_en).includes(norm(terms[1]))||norm(x.title_gm).includes(norm(bani.name.split('/')[0])));
+   if(!entry)throw new Error('Bani not listed in verified registry');
+   const response=await fetch(endpoint+'bani/'+encodeURIComponent(entry.key),{headers:{Accept:'application/json'}});
+   if(!response.ok)throw new Error('Bani HTTP '+response.status);
+   const data=await response.json();if(id!==requestNo)return;
+   renderLines(data.lines||[]);
+   if(!host.children.length)throw new Error('No lines returned');
+   status.textContent=(entry.title_gm||bani.name)+' · '+host.children.length+' ਪੰਕਤੀਆਂ / lines';
+  }catch(e){if(id!==requestNo)return;status.textContent='ਨਿਤਨੇਮ ਦਾ ਪਾਠ ਇਸ ਵੇਲੇ ਸਰੋਤ ਤੋਂ ਪ੍ਰਾਪਤ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। / Nitnem could not be loaded from the scripture service. Please try again.';}
  }
  if(kind==='nitnem'){
   root.querySelectorAll('[data-bani-index]').forEach(b=>b.addEventListener('click',()=>loadBani(Number(b.dataset.baniIndex))));
