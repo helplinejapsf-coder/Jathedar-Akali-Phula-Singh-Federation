@@ -73,8 +73,8 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
 </style></head>
 <body>
 <header class="top"><div class="top-left"><button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation">☰</button><div class="brand"><div class="brand-mark"><img src="./logo.png" alt="Jathedar Akali Phula Singh Federation logo"></div><div><h1>Jathedar Akali Phula Singh Federation</h1><p>Administration Workspace</p></div></div></div><div class="top-right"><span class="secure">✦ SECURE ADMIN ACCESS</span><span class="admin-mail">helpline.japsf@gmail.com</span><button class="logout" id="logoutBtn" hidden>Sign out</button></div></header>
-<section id="loginGate"><div class="login-icon"><img src="./logo.png" alt="Jathedar Akali Phula Singh Federation logo"></div><div class="eyebrow">Authorized personnel only</div><h2>Welcome back</h2><p class="muted">Sign in to access the Federation administration workspace.</p>
-<form id="authForm"><label for="adminEmail">Administrator Email</label><input id="adminEmail" type="email" value="helpline.japsf@gmail.com" autocomplete="username" required><label for="adminPassword">Password</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Enter administrator password" required><button type="submit" id="passwordLoginBtn">Sign In Securely →</button><button type="button" class="secondary" id="forgotPasswordBtn">Forgot Password?</button></form><div id="authMessage" role="status" aria-live="polite"></div><p class="muted">Secure access is restricted to the approved administrator email and verified administrator permissions.</p></section>
+<section id="loginGate"><div class="login-icon"><img src="./logo.png" alt="Jathedar Akali Phula Singh Federation logo"></div><div class="eyebrow">Authorized personnel only</div><h2>Welcome back</h2><p class="muted">Enter your email and password to continue.</p>
+<form id="authForm"><label for="adminEmail">Administrator Email</label><input id="adminEmail" type="email" value="helpline.japsf@gmail.com" autocomplete="username" required><label for="adminPassword">Password</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Enter administrator password" required><button type="submit" id="passwordLoginBtn">Login</button><button type="button" class="secondary" id="forgotPasswordBtn">Forgot Password?</button></form><div id="authMessage" role="status" aria-live="polite"></div><p class="muted">Only the approved administrator account can open this dashboard.</p></section>
 <main class="wrap" id="adminApp" hidden>
 <div class="notice" id="backendNotice"><span>◆</span><div><b>Secure database:</b> Administrator sign-in is protected by server-side authorization. Live records load only after the approved administrator session is verified.</div></div>
 <div class="layout">
@@ -224,26 +224,29 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
    return client;
  }
  const allowedEmail="helpline.japsf@gmail.com";
- // Bind both the form submit and the visible button; report startup failures on the login screen.
+ // One straightforward email-and-password sign-in flow.
+ let loginInFlight=false;
  async function performAdminLogin(){
+   if(loginInFlight)return;
    const email=document.getElementById("adminEmail").value.trim().toLowerCase();
    const password=document.getElementById("adminPassword").value;
    const button=document.getElementById("passwordLoginBtn");
-   if(email!==allowedEmail){message("Only the approved administrator email can sign in.");return}
-   if(!password){message("Enter the administrator password.");return}
-   button.disabled=true;button.textContent="Signing in securely…";message("Loading secure login service…");
+   if(email!==allowedEmail){message("Please use the approved administrator email.");return}
+   if(!password){message("Please enter your password.");return}
+   loginInFlight=true;button.disabled=true;button.textContent="Please wait…";message("Signing in…");
    try{
      await ensureClient();
-     message("Checking administrator credentials…");
      const {data,error}=await client.auth.signInWithPassword({email,password});
-     if(error){message("Sign-in failed: "+String(error.message||"Check your email and password."));return}
-     if(!data.session){message("Sign-in did not create an active session. Please try again.");return}
-     if(await authorize())message("Administrator access verified. Welcome.");
-   }catch(error){message("Login service error: "+String(error?.message||error));}
-   finally{button.disabled=false;button.textContent="Sign In Securely →";}
+     if(error){message("Login failed: "+String(error.message||"Please check your password."));return}
+     if(!data.session){message("Login session was not created. Please try again.");return}
+     message("Verifying administrator access…");
+     const allowed=await authorize();
+     if(allowed){document.getElementById("adminPassword").value="";message("Login successful.");}
+     else{await client.auth.signOut();}
+   }catch(error){message("Could not sign in: "+String(error?.message||"Please check your internet connection and try again."));}
+   finally{loginInFlight=false;button.disabled=false;button.textContent="Login";}
  }
  form.addEventListener("submit",e=>{e.preventDefault();performAdminLogin();});
- document.getElementById("passwordLoginBtn").addEventListener("click",e=>{e.preventDefault();performAdminLogin();});
 
  
  const coordinatorForm=document.getElementById("coordinatorForm");
