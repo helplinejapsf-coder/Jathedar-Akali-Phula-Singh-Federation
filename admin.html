@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#101d35"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://urghiemtxhwhvoaivwge.supabase.co"><title>JAPSF | Premium Admin Console</title>
+<meta name="theme-color" content="#123b8a"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://urghiemtxhwhvoaivwge.supabase.co"><title>JAPSF | Premium Admin Console</title>
 <style>
 :root{--navy:#101d35;--deep:#091326;--gold:#d9b263;--cream:#f7f2e8;--ink:#202b3c;--muted:#748096;--line:#e8ebf1;--paper:#fff;--bg:#f4f6fa;--shadow:0 12px 34px #14233a0b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
@@ -71,6 +71,26 @@ button,input{font:inherit}.top{height:62px;background:linear-gradient(110deg,#10
 
 
 .team-admin-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px;margin-top:14px}.team-admin-card{border:1px solid #e8ebf1;border-radius:12px;padding:12px;background:#fff;display:grid;grid-template-columns:76px minmax(0,1fr);gap:11px;align-items:center}.team-admin-card img{width:76px;height:84px;object-fit:cover;border-radius:9px;background:#f3f4f6}.team-admin-card h4{font-size:12px;color:#101d35;margin:0 0 3px;overflow-wrap:anywhere}.team-admin-card p{font-size:10px;color:#778499;margin:2px 0;overflow-wrap:anywhere}.team-admin-card .event-actions{grid-column:1/-1;justify-content:flex-start}
+
+/* JAPSF Royal Premium dashboard palette */
+:root{--navy:#123b8a;--deep:#071b42;--gold:#d6ad45;--cream:#fff7dc;--ink:#171923;--muted:#657080;--line:#cbd1d8;--paper:#fdfdfd;--bg:#dfe3e8;--shadow:0 12px 34px #071b4220;--royal-blue:#123b8a;--royal-gold:#d6ad45;--maroon:#651b32;--shine-aluminium:#dfe3e8;--signal-yellow:#ffd329}
+body{background:linear-gradient(145deg,#eef0f2,#cfd4da 58%,#f7f7f7);color:var(--ink)}
+.top{background:linear-gradient(110deg,#123b8a 0%,#071b42 68%,#101010 100%);border-bottom:3px solid var(--royal-gold);box-shadow:0 5px 20px #071b4230}
+.side{background:linear-gradient(165deg,#123b8a 0%,#071b42 72%,#101010 100%);border:1px solid #d6ad45;box-shadow:0 10px 28px #071b4230}
+.side a.active,.side a[aria-current="page"]{background:linear-gradient(100deg,#651b32,#8a2945);color:#fff;border:1px solid #d6ad45}
+.side a:hover{background:linear-gradient(100deg,#651b32,#8a2945);color:#fff}
+.panel,.metric,.date-chip,.mini-card{background:linear-gradient(145deg,#fff 0%,#f1f3f5 55%,#e1e5e9 100%);border-color:#c6ccd3;box-shadow:0 8px 20px #18263b18}
+.panel h3,.welcome h2{color:#123b8a}
+.eyebrow,.pill{color:#651b32}
+.pill{background:linear-gradient(100deg,#fff2b8,#ffd329);border:1px solid #d6ad45}
+.notice{background:linear-gradient(100deg,#fff8df,#fff);border-color:#d6ad45;border-left-color:#651b32;color:#4c3b18}
+button.primary,.btn-primary,.action-btn.primary{background:linear-gradient(110deg,#123b8a,#071b42)!important;color:#fff!important;border:1px solid #d6ad45!important}
+button.warning,.btn-warning{background:linear-gradient(110deg,#ffd329,#d6ad45)!important;color:#171923!important}
+button.danger,.btn-danger{background:linear-gradient(110deg,#651b32,#421020)!important;color:#fff!important}
+.metric.verified{background:linear-gradient(145deg,#fff,#edf5f1);border-color:#d6ad45}
+#loginGate:before{background:linear-gradient(90deg,#123b8a,#d6ad45,#651b32,#ffd329)}
+#loginGate button{background:linear-gradient(110deg,#123b8a,#071b42);border:1px solid #d6ad45}
+
 </style></head>
 <body>
 <header class="top"><div class="top-left"><button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation">☰</button><div class="brand"><div class="brand-mark"><img src="./logo.png" alt="Jathedar Akali Phula Singh Federation logo"></div><div><h1>Jathedar Akali Phula Singh Federation</h1><p>Administration Workspace</p></div></div></div><div class="top-right"><span class="secure">✦ SECURE ADMIN ACCESS</span><span class="admin-mail">helpline.japsf@gmail.com</span><button class="logout" id="logoutBtn" hidden>Sign out</button></div></header>
