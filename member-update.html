@@ -42,7 +42,7 @@ main{max-width:1050px;margin:30px auto;padding:0 16px}.title{text-align:center;m
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
 <script>
 (async function(){
-const sb=window.supabase.createClient("https://urghiemtxhwhvoaivwge.supabase.co","sb_publishable_a01UQLsq6H2aVwwnoQM1bw_etwuXUJ0");
+const sb=window.supabase.createClient("https://urghiemtxhwhvoaivwge.supabase.co","sb_publishable_a01UQLsq6H2aVwwnoQM1bw_etwuXUJ0",{auth:{storageKey:"japsf-admin-auth",autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id),id=new URLSearchParams(location.search).get("id"),form=$("memberForm"),msg=$("message"),save=$("save");
 if(!id){msg.textContent="Member ID is missing. Open Update from Verified Members.";save.disabled=true;return}
 const {data:{user},error:authError}=await sb.auth.getUser();
